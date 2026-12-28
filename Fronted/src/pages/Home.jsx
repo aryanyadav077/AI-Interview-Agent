@@ -2,8 +2,8 @@ import React from 'react'
 import NavBar from '../components/NavBar.jsx'
 export default function Home() {
   return (
-    <main >
+    <div>
       <NavBar/>
-    </main>
+    </div>
   )
 }

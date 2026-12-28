@@ -7,7 +7,12 @@ import { signInWithPopup } from 'firebase/auth';
 import { auth,provider } from '../utils/firebase';
 import { serverUrl } from '../App';
 import axios from "axios";
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { setUserData } from '../redux/userSlice.js';
 function Auth() {
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
 
   const handleGoogleAuth = async()=>{
       try{
@@ -20,9 +25,10 @@ function Auth() {
           { name, email },
           { withCredentials: true }
         )
-        console.log(result)
+        dispatch(setUserData(result.data))
+        navigate('/')
       }catch(error){
-        console.log(error)
+        console.error('Google sign-in failed:', error.response?.data || error.message)
       }
   }
 

@@ -21,7 +21,10 @@ function App() {
         console.log(result.data)
         dispatch(setUserData(result.data))
       } catch (error) {
-        console.log(error)
+        // A 401 is expected when there is no saved login cookie yet.
+        if (error.response?.status !== 401) {
+          console.error('Unable to load the current user:', error)
+        }
         dispatch(setUserData(null))
       }
     }

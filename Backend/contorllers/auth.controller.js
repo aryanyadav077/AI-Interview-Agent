@@ -1,9 +1,13 @@
 import User from "../models/userModel.js"
+import genToken from "../config/token.js"
 
 
-export const googleAuth = async()=>{
+export const googleAuth = async(req, res)=>{
     try {
-        const {name , email} = resizeBy.body
+        const { name, email } = req.body
+        if (!name || !email) {
+            return res.status(400).json({ message: "Name and email are required" })
+        }
         let user = await User.findOne({email})
         if(!user){
             user = await User.create({
@@ -13,7 +17,7 @@ export const googleAuth = async()=>{
         }
         let token = await genToken(user._id)
         res.cookie("token",token,{
-            http:true,
+            httpOnly:true,
             secure:false,
             sameSite:"strict",
             maxAge:7*24*60*60*1000
