@@ -11,7 +11,6 @@ export const serverUrl = "http://localhost:8000"
 
 function App() {
   const dispatch = useDispatch()
-
   useEffect(() => {
     const getUser = async () => {
       try {
@@ -19,7 +18,7 @@ function App() {
           `${serverUrl}/api/user/current-user`,
           { withCredentials: true }
         )
-
+        console.log(result.data)
         dispatch(setUserData(result.data))
       } catch (error) {
         console.log(error)

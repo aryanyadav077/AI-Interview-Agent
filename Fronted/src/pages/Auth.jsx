@@ -15,8 +15,11 @@ function Auth() {
         let User = response.user
         let name = User.displayName
         let email = User.email
-        const result = await axios.post(serverUrl+"api/auth/google")
-        {name , email}  {withCredential:true}
+        const result = await axios.post(
+          `${serverUrl}/api/auth/google`,
+          { name, email },
+          { withCredentials: true }
+        )
         console.log(result)
       }catch(error){
         console.log(error)
