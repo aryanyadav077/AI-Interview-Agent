@@ -7,6 +7,7 @@ import { IoTimeOutline } from 'react-icons/io5'
 import { useNavigate } from 'react-router-dom'
 import NavBar from '../components/NavBar.jsx'
 import AuthModel from '../components/AuthModel.jsx'
+import Footer from '../components/Footer.jsx'
 
 export default function Home() {
   const { userData } = useSelector((state) => state.user)
@@ -108,7 +109,7 @@ export default function Home() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.28, duration: 0.55 }}
-          className="mt-20 grid w-full max-w-[760px] gap-5 sm:grid-cols-3"
+          className="mt-20 grid w-full max-w-190 gap-5 sm:grid-cols-3"
         >
           {steps.map((item, index) => {
             const Icon = item.icon
@@ -145,7 +146,21 @@ export default function Home() {
             )
           })}
         </motion.div>
+
+        <div className="mb-32 pt-3">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="mb-16 text-center text-xl font-semibold md:text-3xl"
+          >
+            Advanced AI{" "}
+            <span className="text-green-600">Interview Capabilities</span>
+          </motion.h2>
+        </div>
       </main>
+
+      <Footer />
 
       {showAuth && <AuthModel onClose={() => setShowAuth(false)} />}
     </div>
