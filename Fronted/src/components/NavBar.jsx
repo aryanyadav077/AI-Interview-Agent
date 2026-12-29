@@ -9,12 +9,14 @@ import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { serverUrl } from '../App'
 import { setUserData } from '../redux/userSlice'
+import AuthModel from './AuthModel'
 export default function NavBar() {
     const {userData} = useSelector((state)=>state.user)
     const [showCreditPopup,setshowCreditPopup] = useState(false)
     const [showUserPopup,setshowUserPopup] = useState(false)
     const navigate = useNavigate()
     const dispatch = useDispatch()
+    const [showAuth , setshowAuth] = useState(false)
     const handleLogout = async()=>{
         try {
             await axios.get(serverUrl+"/api/auth/logout",
@@ -29,12 +31,12 @@ export default function NavBar() {
         }
     }
   return (
-     <div className='bg-[#f3f3f3] flex justify-center px-4 pt-6'>
+     <div className='bg-[#f3f3f3] flex justify-center px-5 pt-6 sm:px-8'>
       <motion.div
         initial={{ opacity: 0, y: -40 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className='w-full max-w-6xl bg-white rounded-[24px] shadow-sm border border-gray-200 px-8 py-4 flex justify-between items-center relative'
+        className='relative flex w-full max-w-[960px] items-center justify-between rounded-[22px] border border-gray-200 bg-white px-6 py-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] sm:px-7'
       >
           
         <div className='flex items-center gap-3 cursor-pointer'>
@@ -45,7 +47,12 @@ export default function NavBar() {
             <h1 className='font-semibold hidden md:block text-lg'>InrerviewIQ</h1>
         </div>
         <div className='relative'>
-  <button onClick={()=>setshowCreditPopup(!showCreditPopup)} 
+  <button onClick={()=>{
+    if(!userData){
+      setshowAuth(true)
+      return;
+    }
+  setshowCreditPopup(!showCreditPopup)}} 
   className='flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full text-md hover:bg-gray-200 transition'>
     <BsCoin size={20} />
     {userData?.credits || 0}
@@ -64,9 +71,14 @@ export default function NavBar() {
 </div>
 
 <div className='relative'>
-  <button onClick={()=>setshowUserPopup(!showUserPopup)}
+  <button onClick={()=>{
+    if(!userData){
+      setshowAuth(true)
+      return;
+    }
+    setshowUserPopup(!showUserPopup)}}
    className='w-9 h-9 bg-black text-white rounded-full flex items-center justify-center font-semibold'>
-    {userData ? userData?.name.slice(0,1).toUpperCase() : <FaUserAstronaut/>}
+    {userData?.name ? userData.name.slice(0, 1).toUpperCase() : <FaUserAstronaut/>}
   </button>
   {showUserPopup && (
   <div className='absolute right-0 mt-3 w-64 rounded-xl border border-gray-200 bg-white p-4 shadow-xl z-50'>
@@ -95,6 +107,8 @@ export default function NavBar() {
 )}
 </div>
       </motion.div>
+
+      {showAuth && <AuthModel onClose={()=>setshowAuth(false)}/>}
     </div>
   )
 }
