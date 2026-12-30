@@ -9,13 +9,20 @@ export default function InterviewPage() {
   return (
     <div>
       {step===1 &&(
-        <Step1Setup/>
+        <Step1Setup onStart={(data)=>{
+            setinterviewData(data);
+          setstep(2)
+        }}/>
       )}
       {step===2 &&(
-        <Step2Interview/>
+        <Step2Interview interviewData={interviewData}
+        onFinish={(report)=>{setinterviewData(report);
+          setstep(2)
+        }}
+        />
       )}
       {step===3 &&(
-        <Step3Report/>
+        <Step3Report report={interviewData}/>
       )}
     </div>
   )
