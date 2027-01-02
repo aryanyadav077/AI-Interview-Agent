@@ -7,19 +7,53 @@ import {
   FaMicrophoneAlt,
   FaChartLine,
 } from 'react-icons/fa'
+import axios from 'axios'
+import { serverUrl } from '../App'
 
-export default function Step1Setup(onStart) {
+export default function Step1Setup({ onStart }) {
   const [role, setRole] = useState('')
   const [experience, setExperience] = useState('')
   const [mode, setMode] = useState("Technical")
   const [resumeFile, setResumeFile] = useState(null)
-  const [loading, setLoading] = useState(false)
   const [projects, setProjects] = useState([])
   const [skills, setSkills] = useState([])
   const [resumeText, setResumeText] = useState("")
   const [analysisDone, setAnalysisDone] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
+  const [resumeError, setResumeError] = useState("")
 
+  const handleUploadResume = async () => {
+    if (!resumeFile || analyzing) return
+    setAnalyzing(true)
+    setResumeError("")
+    const formdata = new FormData()
+    formdata.append("resume", resumeFile)
+    try {
+      const result = await axios.post(
+        serverUrl + "/api/interview/resume",
+        formdata,
+        { withCredentials: true }
+      )
+      console.log(result.data)
+
+      setRole(result.data.role || "")
+      setExperience(result.data.experience || "")
+      setProjects(result.data.projects || [])
+      setSkills(result.data.skills || [])
+      setResumeText(result.data.resumeText || "")
+      setAnalysisDone(true)
+
+      setAnalyzing(false)
+    } catch (error) {
+      console.error("Resume upload error:", error)
+      const message = error.response?.data?.message
+        || (error.response?.status === 401
+          ? "Please sign in before analyzing your resume."
+          : error.message)
+      setResumeError(message)
+      setAnalyzing(false)
+    }
+  }
   return (
 
     <motion.div
@@ -137,7 +171,10 @@ export default function Step1Setup(onStart) {
                   <motion.button
                     type="button"
                     whileHover={{ scale: 1.02 }}
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleUploadResume()
+                    }}
                     className="mt-4 bg-gray-900 text-white px-5 py-2 rounded-lg hover:bg-gray-800 transition"
                   >
                     {analyzing ? "Analyzing..." : "Analyze Resume"}
@@ -146,7 +183,54 @@ export default function Step1Setup(onStart) {
               </motion.div>
             )}
 
+            {resumeError && (
+              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+                {resumeError}
+              </p>
+            )}
+
+            {analysisDone && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-gray-50 border border-gray-200 rounded-xl p-5"
+              >
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                  Resume Analysis Results
+                </h3>
+
+                {projects.length > 0 && (
+                  <div>
+                    <p className="font-medium text-gray-700 mb-1">Projects:</p>
+                    <ul className="list-disc list-inside space-y-1 text-gray-600">
+                      {projects.map((project, index) => (
+                        <li key={index}>{project}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {skills.length > 0 && (
+                  <div className="mt-3">
+                    <p className="font-medium text-gray-700 mb-1">Skills:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {skills.map((skill, index) => (
+                        <span
+                          key={index}
+                          className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            )}
+
             <motion.button
+              type="button"
+              onClick={() => onStart?.({ role, experience, mode, projects, skills, resumeText })}
               disabled={!role || !experience}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.95 }}

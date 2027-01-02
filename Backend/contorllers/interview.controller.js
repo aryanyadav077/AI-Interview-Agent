@@ -2,6 +2,15 @@ import fs from "fs";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import { askAi } from "../services/openRouter.services.js";
 
+const parseJsonResponse = (text) => {
+    const cleaned = text
+        .replace(/^```(?:json)?\s*/i, "")
+        .replace(/\s*```$/, "")
+        .trim();
+
+    return JSON.parse(cleaned);
+};
+
 
 export const analyzeResume = async(req , res)=>{
     try {
@@ -13,8 +22,7 @@ export const analyzeResume = async(req , res)=>{
         const fileBuffer = await fs.promises.readFile(filepath)
         const uint8Array = new Uint8Array(fileBuffer)
 
-        const pdf = await pdfjsLib.getDocument({data:uint8Array}).
-        promise;
+        const pdf = await pdfjsLib.getDocument({data:uint8Array}).promise;
 
         let resumeText = "";
 
@@ -37,7 +45,7 @@ export const analyzeResume = async(req , res)=>{
         content: `
             Extract structured data from resume.
 
-            Return strictly JSON:
+            Return strictly valid JSON only, with no markdown:
 
             {
                 "role": "string",
@@ -55,13 +63,14 @@ export const analyzeResume = async(req , res)=>{
 
     const aiResponce = await askAi(messages)
 
-    const parsed = JSON. parse(aiResponce);
+    const parsed = parseJsonResponse(aiResponce);
     fs.unlinkSync(filepath)
 
     res.json({
-        role:parsed.role,
-        exprience : parsed.exprience,
-        skills : parsed.skills,
+        role: parsed.role || "",
+        experience: parsed.experience || "",
+        projects: Array.isArray(parsed.projects) ? parsed.projects : [],
+        skills: Array.isArray(parsed.skills) ? parsed.skills : [],
         resumeText
     });
 
@@ -70,6 +79,6 @@ export const analyzeResume = async(req , res)=>{
     if(req.file && fs.existsSync(req.file.path)){
         fs.unlinkSync(req.file.path);
     }
-    return res.status(500).json({message:error.message});
+    return res.status(500).json({message:error.message || "Unable to analyze resume"});
     }
 }
